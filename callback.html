@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>CorosLab Sign-In</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    .wrap {
+      text-align: center;
+      padding: 24px;
+      max-width: 340px;
+    }
+    .title {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #b4b8c0;
+      margin-bottom: 14px;
+    }
+    .msg {
+      font-size: 13px;
+      color: #6e737d;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    a.btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border: 1px solid #3ae0a2;
+      color: #3ae0a2;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+    }
+  </style>
+  <script>
+    (function () {
+      var allowed = ["code", "state", "error", "error_description"];
+      var src = new URLSearchParams(window.location.search);
+      var out = new URLSearchParams();
+      for (var i = 0; i < allowed.length; i++) {
+        var k = allowed[i];
+        var vals = src.getAll(k);
+        if (vals.length === 1 && vals[0].length > 0 && vals[0].length <= 2048) {
+          out.set(k, vals[0]);
+        }
+      }
+      if (out.has("code") || out.has("error")) {
+        var target = "coroslab://oauth/callback?" + out.toString();
+        window.__corosTarget = target;
+        window.location.replace(target);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">COROSLAB OAUTH REDIRECT</div>
+    <div class="msg" id="msg">Returning to CorosLab...</div>
+    <a class="btn" id="openBtn" href="#" style="display:none;">OPEN COROSLAB</a>
+  </div>
+  <script>
+    (function () {
+      var btn = document.getElementById("openBtn");
+      var msg = document.getElementById("msg");
+      if (window.__corosTarget) {
+        btn.href = window.__corosTarget;
+        btn.style.display = "inline-block";
+      } else {
+        msg.textContent = "Ready. Paste this page's URL into CorosLab Settings > Redirect Callback URL.";
+      }
+    })();
+  </script>
+</body>
+</html>
